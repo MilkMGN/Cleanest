@@ -30,7 +30,8 @@ If the bridge is unavailable, the original album/custom background is used.
 - Other monitor: `bash install-bazzite.sh --screen 1` (default 0; this is Plasma's
   screen index, not automatic Spotify-window tracking).
 - **Waywallen (v0.6.2 or newer):** detects the running daemon using its read-only
-  CLI (native or Flatpak). For a static image it uses the original local file;
+  CLI (native or Flatpak) and read-only per-display preferences for independent
+  displays without a canvas. For a static image it uses the original local file;
   for scenes, videos and web wallpapers it uses the current item's local preview
   automatically, including animated GIF previews when present. This is not a
   mirror of the live rendered wallpaper. The actual scene's animation, custom

@@ -5,11 +5,13 @@ import hashlib
 import hmac
 import json
 import mimetypes
+import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import time
+import tomllib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import unquote, urlsplit
 
@@ -149,8 +151,38 @@ def waywallen_preview(entry):
     return None
 
 
+def waywallen_config_path(command):
+    # Flatpak's XDG_CONFIG_HOME lives below its per-app directory on the host.
+    if Path(command[0]).name == "flatpak":
+        return Path.home() / ".var/app/org.waywallen.waywallen/config/waywallen/config.toml"
+    root = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return root / "waywallen/config.toml"
+
+
+def independent_wallpaper_id(command, display_key):
+    """Read the last applied ID for an independent, non-canvas display.
+
+    Waywallen's apply code flushes displays[settings_key].last_wallpaper
+    immediately after changing it. Never use global.last_wallpaper: with
+    different wallpapers on two monitors that could show the wrong one.
+    """
+    if not isinstance(display_key, str) or not display_key:
+        return None
+    try:
+        config = waywallen_config_path(command)
+        with config.open("rb") as f:
+            settings = tomllib.load(f)
+        displays = settings.get("displays", {})
+        if not isinstance(displays, dict):
+            return None
+        prefs = displays.get(display_key, {})
+        return prefs.get("last_wallpaper") if isinstance(prefs, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
 class Waywallen:
-    """Resolve the current wallpaper using only CLI read commands (v0.6.2+)."""
+    """Resolve the current wallpaper using read-only CLI/config access (v0.6.2+)."""
     def __init__(self, screen=0, display=None):
         self.screen = screen
         self.display = display
@@ -179,14 +211,15 @@ class Waywallen:
         else:
             return None
         canvas_id = chosen.get("canvas_id")
-        if not isinstance(canvas_id, str) or not canvas_id:
-            return None
-        canvas_data = waywallen_json(command, "canvas", "list").get("canvases", [])
-        if not isinstance(canvas_data, list):
-            return None
-        canvas = next((c for c in canvas_data if isinstance(c, dict)
-                       and c.get("id") == canvas_id), {})
-        wallpaper_id = canvas.get("wallpaper_id")
+        if isinstance(canvas_id, str) and canvas_id:
+            canvas_data = waywallen_json(command, "canvas", "list").get("canvases", [])
+            if not isinstance(canvas_data, list):
+                return None
+            canvas = next((c for c in canvas_data if isinstance(c, dict)
+                           and c.get("id") == canvas_id), {})
+            wallpaper_id = canvas.get("wallpaper_id")
+        else:
+            wallpaper_id = independent_wallpaper_id(command, chosen.get("settings_key"))
         if not isinstance(wallpaper_id, str) or not wallpaper_id or wallpaper_id.startswith("-"):
             return None
         now = time.monotonic()

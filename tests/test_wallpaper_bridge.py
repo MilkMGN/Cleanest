@@ -105,6 +105,48 @@ class TestWallpaper(unittest.TestCase):
         self.assertIsNone(bridge.waywallen_preview({"resource":"/foo/index.html",
                          "preview":"https://example.org/image.png"}))
 
+    def test_independent_waywallen_displays_without_canvas(self):
+        cfg = self.root / "config.toml"
+        cfg.write_text('[global]\nlast_wallpaper = "wrong-global"\n'
+                       '[displays."kde-monitor-one"]\nlast_wallpaper = "scene1"\n'
+                       '[displays."kde-monitor-two"]\nlast_wallpaper = "scene2"\n')
+        other = self.root / "other.png"
+        other.write_bytes(PNG + b"second")
+        command = ["flatpak", "run", "--command=waywallen-switch", "org.waywallen.waywallen"]
+        displays = {"displays":[
+            {"id":"9","name":"Monitor One","role":0,"selectable":True,
+             "canvas_id":"","settings_key":"kde-monitor-one"},
+            {"id":"11","name":"Monitor Two","role":0,"selectable":True,
+             "canvas_id":"","settings_key":"kde-monitor-two"}]}
+        def request(_, *args):
+            if args == ("display","list"):
+                return displays
+            if args == ("wallpaper","get","scene1"):
+                return {"wallpaper":{"preview":str(self.image)}}
+            if args == ("wallpaper","get","scene2"):
+                return {"wallpaper":{"preview":str(other)}}
+            raise AssertionError(args)
+        with patch.object(bridge, "waywallen_config_path", return_value=cfg), patch.object(
+            bridge, "waywallen_command", return_value=command), patch.object(
+            bridge, "waywallen_json", side_effect=request):
+            item = bridge.Waywallen(display="Monitor One")
+            self.assertEqual(item.get(), self.image)
+            self.assertEqual(bridge.Waywallen(screen=1).get(), other)
+            # Change the independent display, as Waywallen does on apply.
+            cfg.write_text('[displays."kde-monitor-one"]\nlast_wallpaper = "scene2"\n')
+            self.assertEqual(item.get(), other)
+            self.assertIsNone(bridge.Waywallen(screen=1).get())
+            cfg.write_text("malformed [")
+            self.assertIsNone(item.get())
+
+    def test_waywallen_config_path_native_and_flatpak(self):
+        with patch.object(Path, "home", return_value=self.root), patch.dict(
+             "os.environ", {"XDG_CONFIG_HOME": str(self.root / "custom-config")}):
+            self.assertEqual(bridge.waywallen_config_path(["/usr/bin/flatpak"]),
+                             self.root / ".var/app/org.waywallen.waywallen/config/waywallen/config.toml")
+            self.assertEqual(bridge.waywallen_config_path(["/usr/bin/waywallen-switch"]),
+                             self.root / "custom-config/waywallen/config.toml")
+
     def test_waywallen_cli_flatpak(self):
         def which(name):
             return "/usr/bin/flatpak" if name == "flatpak" else None
