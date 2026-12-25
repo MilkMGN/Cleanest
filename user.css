@@ -117,7 +117,7 @@ ALBUM ART BACKGROUND
 
 .Root__top-container::before {
   content: "";
-  background-image: var(--image_url);
+  background-image: var(--cleanest-desktop-wallpaper, var(--image_url));
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center center;
@@ -3408,7 +3408,7 @@ body.__cleanest_compat_spicylyrics_hidedynamicbg #SpicyLyricsPage.Fullscreen::be
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: var(--image_url);
+  background-image: var(--cleanest-desktop-wallpaper, var(--image_url));
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center center;

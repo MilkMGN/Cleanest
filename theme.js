@@ -8,6 +8,12 @@
   let startImage = localStorage.getItem("cleanest:startupBg") || defImage;
   const toggleInfo = [
     {
+      id: "UseDesktopWallpaper",
+      name: "Use KDE desktop wallpaper",
+      defVal: true,
+      group: "theme",
+    },
+    {
       id: "UseCustomBackground",
       name: "Custom background",
       defVal: false,
