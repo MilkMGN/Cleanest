@@ -162,7 +162,7 @@ def waywallen_config_path(command):
 def independent_wallpaper_id(command, display_key):
     """Read the last applied ID for an independent, non-canvas display.
 
-    Waywallen's apply code flushes displays[settings_key].last_wallpaper
+    Waywallen's apply code flushes display[settings_key].last_wallpaper
     immediately after changing it. Never use global.last_wallpaper: with
     different wallpapers on two monitors that could show the wrong one.
     """
@@ -172,7 +172,7 @@ def independent_wallpaper_id(command, display_key):
         config = waywallen_config_path(command)
         with config.open("rb") as f:
             settings = tomllib.load(f)
-        displays = settings.get("displays", {})
+        displays = settings.get("display", {})
         if not isinstance(displays, dict):
             return None
         prefs = displays.get(display_key, {})

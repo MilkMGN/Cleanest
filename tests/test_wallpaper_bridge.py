@@ -108,8 +108,8 @@ class TestWallpaper(unittest.TestCase):
     def test_independent_waywallen_displays_without_canvas(self):
         cfg = self.root / "config.toml"
         cfg.write_text('[global]\nlast_wallpaper = "wrong-global"\n'
-                       '[displays."kde-monitor-one"]\nlast_wallpaper = "scene1"\n'
-                       '[displays."kde-monitor-two"]\nlast_wallpaper = "scene2"\n')
+                       '[display."kde-monitor-one"]\nlast_wallpaper = "scene1"\n'
+                       '[display."kde-monitor-two"]\nlast_wallpaper = "scene2"\n')
         other = self.root / "other.png"
         other.write_bytes(PNG + b"second")
         command = ["flatpak", "run", "--command=waywallen-switch", "org.waywallen.waywallen"]
@@ -133,7 +133,7 @@ class TestWallpaper(unittest.TestCase):
             self.assertEqual(item.get(), self.image)
             self.assertEqual(bridge.Waywallen(screen=1).get(), other)
             # Change the independent display, as Waywallen does on apply.
-            cfg.write_text('[displays."kde-monitor-one"]\nlast_wallpaper = "scene2"\n')
+            cfg.write_text('[display."kde-monitor-one"]\nlast_wallpaper = "scene2"\n')
             self.assertEqual(item.get(), other)
             self.assertIsNone(bridge.Waywallen(screen=1).get())
             cfg.write_text("malformed [")
