@@ -1,16 +1,28 @@
 {
-  "name": "Cleanest",
-  "description": "A cleanest spicetify theme based o the Hazy theme. An ultra-clean theme.",
+  "name": "DeskLight",
+  "description": "DeskLight: a Cleanest fork for Bazzite / KDE Plasma and Waywallen. Install via the included script for wallpaper sync.",
   "preview": "preview5.png",
   "readme": "README.md",
   "usercss": "user.css",
   "schemes": "color.ini",
-  "include": ["https://alex-scuf.github.io/Cleanest/theme.js"],
+  "include": [
+    "https://raw.githubusercontent.com/MilkMGN/Cleanest/main/theme.js"
+  ],
   "authors": [
     {
       "name": "Alex-Scuf",
       "url": "https://github.com/Alex-Scuf"
+    },
+    {
+      "name": "MilkMGN (Bazzite fork)",
+      "url": "https://github.com/MilkMGN"
     }
   ],
-  "tags": ["transparent", "clean"]
+  "tags": [
+    "transparent",
+    "clean",
+    "linux",
+    "kde",
+    "waywallen"
+  ]
 }

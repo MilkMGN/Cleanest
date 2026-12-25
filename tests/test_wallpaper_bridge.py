@@ -68,6 +68,62 @@ class TestWallpaper(unittest.TestCase):
             self.assertEqual(bridge.plasma_image(2), self.image.as_uri())
             self.assertEqual(run.call_args.args[0][-2:], ["org.kde.PlasmaShell.wallpaper", "2"])
 
+    def test_waywallen_active_display_preview_and_rotation(self):
+        other = self.root / "other.gif"
+        other.write_bytes(b"GIF89a" + b"preview")
+        displays = {"displays":[
+            {"id":"10","name":"Lock","role":1,"selectable":True,"canvas_id":"lock"},
+            {"id":"11","name":"DP-1","role":0,"selectable":True,"canvas_id":"first"},
+            {"id":"12","name":"HDMI-A-1","role":0,"selectable":True,"canvas_id":"second"}]}
+        current = {"first":"scene1","second":"scene2"}
+        def request(command, *args):
+            self.assertEqual(command, ["waywallen-switch"])
+            if args == ("display", "list"):
+                return displays
+            if args == ("canvas", "list"):
+                return {"canvases":[{"id":key,"wallpaper_id":val} for key,val in current.items()]}
+            if args == ("wallpaper", "get", "scene1"):
+                return {"wallpaper":{"type":"scene","preview":self.image.as_uri(),
+                        "resource":"/not/an/image/project.json"}}
+            if args == ("wallpaper", "get", "scene2"):
+                return {"wallpaper":{"type":"scene","preview":str(other)}}
+            raise AssertionError(args)
+        with patch.object(bridge, "waywallen_command", return_value=["waywallen-switch"]), patch.object(
+             bridge, "waywallen_json", side_effect=request) as cli:
+            item = bridge.Waywallen(display="DP-1")
+            self.assertEqual(item.get(), self.image)
+            self.assertEqual(item.get(), self.image)
+            self.assertEqual(sum(c.args[-3:-1] == ("wallpaper", "get") for c in cli.call_args_list), 1)
+            current["first"]="scene2"
+            self.assertEqual(item.get(), other)
+            self.assertEqual(bridge.Waywallen(screen=1).get(), other)
+            self.assertIsNone(bridge.Waywallen(display="Lock").get())
+
+    def test_waywallen_prefers_static_original_and_never_downloads(self):
+        self.assertEqual(bridge.waywallen_preview({"resource":str(self.image),
+                         "preview":"https://example.org/image.png"}), self.image)
+        self.assertIsNone(bridge.waywallen_preview({"resource":"/foo/index.html",
+                         "preview":"https://example.org/image.png"}))
+
+    def test_waywallen_cli_flatpak(self):
+        def which(name):
+            return "/usr/bin/flatpak" if name == "flatpak" else None
+        with patch.object(bridge.shutil, "which", side_effect=which):
+            cmd = bridge.waywallen_command()
+            self.assertEqual(cmd, ["/usr/bin/flatpak", "run", "--command=waywallen-switch", "org.waywallen.waywallen"])
+            with patch.object(bridge.subprocess, "check_output", return_value='{"displays":[]}') as run:
+                self.assertEqual(bridge.waywallen_json(cmd, "display","list"), {"displays":[]})
+                self.assertEqual(run.call_args.args[0], cmd + ["--json", "display", "list"])
+
+    def test_waywallen_auto_when_plasma_plugin_not_image(self):
+        with patch.object(bridge, "plasma_image", return_value=""), patch.object(
+            bridge.Waywallen, "get", return_value=self.image):
+            self.assertEqual(bridge.Wallpaper().get()[0], PNG)
+        with patch.object(bridge, "plasma_image", return_value=self.image.as_uri()) as kde, patch.object(
+            bridge.Waywallen, "get", return_value=self.image):
+            self.assertEqual(bridge.Wallpaper(waywallen_only=True).get()[0], PNG)
+            kde.assert_not_called()
+
     def test_http_access_update_and_privacy(self):
         with bridge.make_server(TOKEN, bridge.Wallpaper(override=str(self.image)), 0) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)

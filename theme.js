@@ -9,7 +9,7 @@
   const toggleInfo = [
     {
       id: "UseDesktopWallpaper",
-      name: "Use KDE desktop wallpaper",
+      name: "Use desktop wallpaper (KDE / Waywallen)",
       defVal: true,
       group: "theme",
     },
@@ -269,7 +269,7 @@
     { id: "WavelinkTopbarTransparent", name: "Transparent top bar", className: "__cleanest_compat_wavelink_topbar", defVal: true, category: "compat", mod: "Wavelink" },
 
     // Reactive fallbacks for Animated Ambience/Animated edge glow — both
-    // off by default, so the plain toggles in Cleanest Settings keep
+    // off by default, so the plain toggles in DeskLight Settings keep
     // behaving exactly like they always did (real Spotify beat/loudness
     // data, or flat if unavailable) unless explicitly opted into here.
     // See the big comment above getBpmPulse()/connectAudioBridge()
@@ -466,8 +466,8 @@
     resetRow.append(resetButton);
     content.append(resetRow);
 
-    Spicetify.PopupModal.display({ title: "Advanced Theme Settings", content });
-    attachCleanestCloseBtn("Advanced Theme Settings");
+    Spicetify.PopupModal.display({ title: "DeskLight Advanced Settings", content });
+    attachCleanestCloseBtn("DeskLight Advanced Settings");
   }
 
   const toggles = {
@@ -1301,7 +1301,7 @@
   }; */
 
   // Create edit home topbar button
-  const homeEdit = new Spicetify.Topbar.Button("Cleanest Settings", "edit", () => {
+  const homeEdit = new Spicetify.Topbar.Button("DeskLight Settings", "edit", () => {
     const content = document.createElement("div");
     content.innerHTML = `
     <div class="main-playlistEditDetailsModal-albumCover" id="home-select">
@@ -1507,7 +1507,7 @@
     const advancedButtonRow = document.createElement("div");
     advancedButtonRow.classList.add("cleanestOptionRow");
     const advancedButton = document.createElement("button");
-    advancedButton.textContent = "Advanced theme settings";
+    advancedButton.textContent = "DeskLight advanced settings";
     advancedButton.classList.add("cleanestAdvancedButton");
     advancedButton.type = "button";
     advancedButton.addEventListener("click", (e) => {
@@ -1703,14 +1703,14 @@
 
     const issueButton = document.createElement("a");
     issueButton.classList.add("issue-button");
-    issueButton.innerHTML = "Report Issue";
-    issueButton.href = "https://github.com/Alex-Scuf/Cleanest/issues";
+    issueButton.innerHTML = "DeskLight on GitHub";
+    issueButton.href = "https://github.com/MilkMGN/Cleanest";
 
     buttonsRow.append(issueButton, resetButton, saveButton);
     content.append(buttonsRow);
 
-    Spicetify.PopupModal.display({ title: "Cleanest Settings", content });
-    attachCleanestCloseBtn("Cleanest Settings");
+    Spicetify.PopupModal.display({ title: "DeskLight Settings", content });
+    attachCleanestCloseBtn("DeskLight Settings");
   });
   homeEdit.element.classList.toggle("hidden", false);
 })();
@@ -1885,7 +1885,7 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 			display: none !important;
 		}
 
-		/* Cleanest Settings modal: section headers + the "greyed out while
+		/* DeskLight Settings modal: section headers + the "greyed out while
 		   disabled" state for ambience-dependent rows. Bundled into this
 		   same injected stylesheet since it's the only one this theme sets
 		   up — nothing to do with the glow itself. */
@@ -1897,7 +1897,7 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 			padding-bottom: 4px;
 		}
 
-		/* "Advanced theme settings" button + its modal. Deliberately plain —
+		/* "DeskLight advanced settings" button + its modal. Deliberately plain —
 		   just enough to be usable, not styled to match anything yet. */
 		.cleanestAdvancedButton {
 			margin-top: 8px;
@@ -2032,8 +2032,8 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 		   modal down below the now-playing bar — centering it explicitly
 		   here fixes that regardless of whatever that native default
 		   actually was. */
-		.GenericModal[aria-label="Cleanest Settings"],
-		.GenericModal[aria-label="Advanced Theme Settings"] {
+		.GenericModal[aria-label="DeskLight Settings"],
+		.GenericModal[aria-label="DeskLight Advanced Settings"] {
 			position: fixed !important;
 			top: 50% !important;
 			left: 50% !important;
@@ -2043,23 +2043,23 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 			margin: 0 !important;
 			max-height: 85vh !important;
 		}
-		div[aria-label="Cleanest Settings"] .main-trackCreditsModal-container {
+		div[aria-label="DeskLight Settings"] .main-trackCreditsModal-container {
 			width: fit-content !important;
 			min-width: 720px !important;
 			max-width: 96vw !important;
 			height: auto !important;
 			max-height: 85vh !important;
 		}
-		/* Same treatment for the Advanced Theme Settings modal — it grew a
+		/* Same treatment for the DeskLight Advanced Settings modal — it grew a
 		   lot of rows (panel backgrounds + shadows + compatibility) and was
 		   overflowing above the top of the window without a height cap. */
-		div[aria-label="Advanced Theme Settings"] .main-trackCreditsModal-container {
+		div[aria-label="DeskLight Advanced Settings"] .main-trackCreditsModal-container {
 			width: 640px !important;
 			max-width: 96vw !important;
 			height: auto !important;
 			max-height: 85vh !important;
 		}
-		div[aria-label="Advanced Theme Settings"] .main-trackCreditsModal-mainSection {
+		div[aria-label="DeskLight Advanced Settings"] .main-trackCreditsModal-mainSection {
 			overflow-y: auto !important;
 			height: auto !important;
 			max-height: 85vh !important;
@@ -2070,14 +2070,14 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 		   clipped if it didn't fit); switching to auto lets a shorter modal
 		   scroll internally instead of being forced to grow tall enough to
 		   show everything at once. */
-		div[aria-label="Cleanest Settings"] .main-trackCreditsModal-mainSection {
+		div[aria-label="DeskLight Settings"] .main-trackCreditsModal-mainSection {
 			overflow-y: auto !important;
 			height: auto !important;
 			max-height: 85vh !important;
 			padding-top: 12px !important;
 			padding-bottom: 12px !important;
 		}
-		div[aria-label="Cleanest Settings"] #home-select {
+		div[aria-label="DeskLight Settings"] #home-select {
 			height: 80px !important;
 			margin-bottom: 8px !important;
 		}
@@ -2128,22 +2128,22 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 		   header a flex row, pinning the button to auto width, and letting
 		   the title fill+center in the remaining space fixes both the
 		   centering and the button position in one go. */
-		div[aria-label="Cleanest Settings"] .main-trackCreditsModal-header,
-		div[aria-label="Advanced Theme Settings"] .main-trackCreditsModal-header {
+		div[aria-label="DeskLight Settings"] .main-trackCreditsModal-header,
+		div[aria-label="DeskLight Advanced Settings"] .main-trackCreditsModal-header {
 			display: flex !important;
 			align-items: center !important;
 			justify-content: space-between !important;
 			gap: 12px !important;
 		}
-		div[aria-label="Cleanest Settings"] .main-trackCreditsModal-header h1,
-		div[aria-label="Advanced Theme Settings"] .main-trackCreditsModal-header h1 {
+		div[aria-label="DeskLight Settings"] .main-trackCreditsModal-header h1,
+		div[aria-label="DeskLight Advanced Settings"] .main-trackCreditsModal-header h1 {
 			flex: 1 1 auto !important;
 			text-align: center !important;
 			margin: 0 !important;
 			pointer-events: none !important;
 		}
-		div[aria-label="Cleanest Settings"] .main-trackCreditsModal-header .cleanestCloseBtn,
-		div[aria-label="Advanced Theme Settings"] .main-trackCreditsModal-header .cleanestCloseBtn {
+		div[aria-label="DeskLight Settings"] .main-trackCreditsModal-header .cleanestCloseBtn,
+		div[aria-label="DeskLight Advanced Settings"] .main-trackCreditsModal-header .cleanestCloseBtn {
 			flex: 0 0 auto !important;
 			display: flex !important;
 			align-items: center !important;
@@ -2160,8 +2160,8 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 			line-height: 1 !important;
 			cursor: pointer !important;
 		}
-		div[aria-label="Cleanest Settings"] .main-trackCreditsModal-header .cleanestCloseBtn:hover,
-		div[aria-label="Advanced Theme Settings"] .main-trackCreditsModal-header .cleanestCloseBtn:hover {
+		div[aria-label="DeskLight Settings"] .main-trackCreditsModal-header .cleanestCloseBtn:hover,
+		div[aria-label="DeskLight Advanced Settings"] .main-trackCreditsModal-header .cleanestCloseBtn:hover {
 			background: rgba(255, 255, 255, 0.1) !important;
 		}
 
@@ -2357,7 +2357,7 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 			   stripped away flex-centering it was providing natively — our
 			   own two modals never showed it because they carry their own
 			   explicit position/transform override (search this file for
-			   aria-label="Cleanest Settings"), but a stock dialog like
+			   aria-label="DeskLight Settings"), but a stock dialog like
 			   Spicetify's "reload required" popup has no such override and
 			   fell back to plain top-left block flow instead of centering.
 			   Centering here instead fixes every GenericModal dialog
@@ -2791,9 +2791,9 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 	// quickly afterward — rather than the broader, slower loudness curve
 	// (which vocals/cymbals/etc. also move).
 
-	// --- Reactive fallbacks (both opt-in via Advanced Theme Settings; off
+	// --- Reactive fallbacks (both opt-in via DeskLight Advanced Settings; off
 	// by default so the plain "Animated Ambience"/"Animated edge glow"
-	// toggles in Cleanest Settings keep behaving exactly like they always
+	// toggles in DeskLight Settings keep behaving exactly like they always
 	// did — real beat/loudness data or nothing) ---
 	//
 	// Spicetify.getAudioData() has recently started failing outright for
@@ -2852,7 +2852,7 @@ const AMBIENCE_REACTIVE_SMOOTHING = 0.25; // 0-1 per frame; higher = snappier, l
 	let bridgeReconnectTimer = null;
 	function reportBridgeStatus(text) {
 		// Same persist-on-body pattern as the settings toggles elsewhere in
-		// this file — lets the Advanced Theme Settings modal show the
+		// this file — lets the DeskLight Advanced Settings modal show the
 		// CURRENT status immediately on open, not just future changes.
 		document.body.dataset.cleanestBridgeStatus = text;
 		document.dispatchEvent(new CustomEvent("cleanest-bridge-status", { detail: { text } }));

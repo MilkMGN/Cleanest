@@ -1,7 +1,7 @@
-## Bazzite / KDE Plasma 6 desktop wallpaper fork
+## DeskLight • KDE Plasma and Waywallen
 
-This fork uses the wallpaper from your KDE Plasma desktop as the background of
-Cleanest, while preserving the original layout, blur/brightness/contrast
+This fork uses the wallpaper from your KDE Plasma desktop or Waywallen as the background of
+DeskLight, while preserving the original layout, blur/brightness/contrast
 controls, track-driven accent colours and cover glow. Wallpaper updates are
 checked every five seconds; Spotify does not need a restart to switch images.
 
@@ -12,6 +12,8 @@ the Spotify Flatpak or a container. Python 3 and KDE's D-Bus tools (busctl or
 qdbus6) are required. Spicetify must already be configured for your Spotify
 installation (including Flatpak if applicable; see [the official setup guide](https://spicetify.app/docs/getting-started)).
 This fork does not change Flatpak permissions, system packages or the immutable OS.
+If the original Cleanest is installed via Marketplace, remove its theme there
+first so its remote CSS/JS does not override this locally installed fork.
 
 ```bash
 git clone https://github.com/MilkMGN/Cleanest.git
@@ -20,17 +22,27 @@ bash install-bazzite.sh
 ```
 
 The installer makes a timestamped backup of your Spicetify settings and any
-existing Cleanest-Bazzite theme, installs the theme and starts a user-level
-wallpaper service that starts at desktop login. Use **Cleanest Settings → Use KDE
-desktop wallpaper** to switch back to the original background modes at any time.
+existing DeskLight theme, installs the theme and starts a user-level
+wallpaper service that starts at desktop login. Use **DeskLight Settings → Use desktop
+wallpaper (KDE / Waywallen)** to switch back to the original background modes at any time.
 If the bridge is unavailable, the original album/custom background is used.
 
 - Other monitor: `bash install-bazzite.sh --screen 1` (default 0; this is Plasma's
   screen index, not automatic Spotify-window tracking).
-- Waywallen, Wallpaper Engine, video or other custom wallpaper plugin: the bridge
-  cannot reproduce live desktop animation. Use its still preview instead:
+- **Waywallen (v0.6.2 or newer):** detects the running daemon using its read-only
+  CLI (native or Flatpak). For a static image it uses the original local file;
+  for scenes, videos and web wallpapers it uses the current item's local preview
+  automatically, including animated GIF previews when present. This is not a
+  mirror of the live rendered wallpaper. The actual scene's animation, custom
+  properties and cursor/audio interaction are not reproduced.
+- To prefer Waywallen even if Plasma still reports an image:
+  `bash install-bazzite.sh --waywallen`.
+  To pick a specific output: `bash install-bazzite.sh --waywallen-display "DP-1"`.
+  Display names and IDs: `waywallen-switch --json display list` (for Flatpak,
+  prefix with `flatpak run --command=waywallen-switch org.waywallen.waywallen`).
+- If a preview is missing or remote-only, provide a local image instead:
   `bash install-bazzite.sh --wallpaper "$HOME/Pictures/wallpaper.jpg"`.
-  Use `--auto-wallpaper` to return to KDE automatic detection.
+  Use `--auto-wallpaper` to return to automatic detection.
 - This paints the wallpaper **inside** Spotify (cover-scaled and filtered), not
   compositor window transparency, so windows behind Spotify do not show through.
 - Desktop wallpaper is a local image only. The service listens on loopback
@@ -70,9 +82,9 @@ python3 -m unittest discover -s tests -v
 node --test tests/wallpaper-client.test.cjs
 ```
 Real Bazzite/KDE/Spotify visual integration still needs checking on a desktop;
-the tests mock Plasma's D-Bus response and exercise the loopback service and
-theme update logic. This is not a claim that the animated wallpaper plugin or
-every Spotify build is compatible.
+the tests mock Plasma's D-Bus and Waywallen CLI responses and exercise the
+loopback service and theme update logic. A live Waywallen/Spotify integration
+test is still needed; no live renderer-frame compatibility is claimed.
 
 ---
 

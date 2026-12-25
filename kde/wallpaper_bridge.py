@@ -93,10 +93,117 @@ def image_path(value):
     return None
 
 
+def waywallen_command():
+    native = shutil.which("waywallen-switch")
+    if native:
+        return [native]
+    flatpak = shutil.which("flatpak")
+    if flatpak:
+        return [flatpak, "run", "--command=waywallen-switch", "org.waywallen.waywallen"]
+    return None
+
+
+def waywallen_json(command, *args):
+    if not command:
+        return {}
+    try:
+        raw = subprocess.check_output(
+            [*command, "--json", *args], text=True, timeout=2.5,
+            stderr=subprocess.DEVNULL)
+        result = json.loads(raw)
+        return result if isinstance(result, dict) else {}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {}
+
+
+def waywallen_preview(entry):
+    """Use full local static images where available, otherwise the preview.
+
+    A Wallpaper Engine scene is not a static image and does not expose a
+    browser-readable live frame. Never fetch remote previews or read an
+    arbitrary path requested by the HTTP client.
+    """
+    for field in ("resource", "preview"):
+        value = entry.get(field)
+        if not isinstance(value, str):
+            continue
+        path = image_path(value)
+        if path is not None:
+            return path
+    # Some Workshop preview references may be relative to their item folder.
+    # Only use this fallback for a numeric Wallpaper Engine workshop ID.
+    external_id = entry.get("external_id")
+    if (isinstance(external_id, str) and re.fullmatch(r"\d{1,20}", external_id)
+            and entry.get("web_url") == f"https://steamcommunity.com/sharedfiles/filedetails/?id={external_id}"):
+        home = Path.home()
+        steam_libraries = (
+            home / ".local/share/Steam",
+            home / ".var/app/com.valvesoftware.Steam/.local/share/Steam",
+        )
+        for lib in steam_libraries:
+            item = lib / "steamapps/workshop/content/431960" / external_id
+            for filename in ("preview.jpg", "preview.png", "preview.gif"):
+                path = image_path(str(item / filename))
+                if path is not None:
+                    return path
+    return None
+
+
+class Waywallen:
+    """Resolve the current wallpaper using only CLI read commands (v0.6.2+)."""
+    def __init__(self, screen=0, display=None):
+        self.screen = screen
+        self.display = display
+        self.desktop_command = waywallen_command()
+        self.last_id = None
+        self.last_entry = {}
+        self.metadata_time = -float("inf")
+
+    def get(self):
+        command = self.desktop_command
+        if not command:
+            return None
+        display_data = waywallen_json(command, "display", "list").get("displays", [])
+        if not isinstance(display_data, list):
+            return None
+        displays = [d for d in display_data if isinstance(d, dict)
+                    and d.get("role") == 0 and d.get("selectable") is True]
+        if self.display is not None:
+            matches = [d for d in displays if self.display in
+                       (d.get("id"), d.get("name"), d.get("alias"))]
+            if len(matches) != 1:
+                return None
+            chosen = matches[0]
+        elif self.screen < len(displays):
+            chosen = displays[self.screen]
+        else:
+            return None
+        canvas_id = chosen.get("canvas_id")
+        if not isinstance(canvas_id, str) or not canvas_id:
+            return None
+        canvas_data = waywallen_json(command, "canvas", "list").get("canvases", [])
+        if not isinstance(canvas_data, list):
+            return None
+        canvas = next((c for c in canvas_data if isinstance(c, dict)
+                       and c.get("id") == canvas_id), {})
+        wallpaper_id = canvas.get("wallpaper_id")
+        if not isinstance(wallpaper_id, str) or not wallpaper_id or wallpaper_id.startswith("-"):
+            return None
+        now = time.monotonic()
+        if wallpaper_id != self.last_id or now - self.metadata_time >= 60:
+            entry = waywallen_json(command, "wallpaper", "get", wallpaper_id).get("wallpaper", {})
+            self.last_entry = entry if isinstance(entry, dict) else {}
+            self.last_id = wallpaper_id
+            self.metadata_time = now if self.last_entry else -float("inf")
+        return waywallen_preview(self.last_entry)
+
+
 class Wallpaper:
-    def __init__(self, screen=0, override=None):
+    def __init__(self, screen=0, override=None, waywallen_only=False, waywallen_display=None):
         self.screen = screen
         self.override = override
+        self.waywallen_only = waywallen_only
+        self.waywallen = Waywallen(screen, waywallen_display)
         self.last_check = -float("inf")
         self.key = self.data = self.mime = self.etag = None
 
@@ -107,7 +214,14 @@ class Wallpaper:
             return self.data, self.mime, self.etag
         self.last_check = now
         try:
-            path = image_path(self.override or plasma_image(self.screen))
+            if self.override:
+                path = image_path(self.override)
+            elif self.waywallen_only:
+                path = self.waywallen.get()
+            else:
+                path = image_path(plasma_image(self.screen))
+                if path is None:
+                    path = self.waywallen.get()
             if path is None:
                 raise FileNotFoundError
             stat = path.stat()
@@ -205,7 +319,8 @@ def main():
     screen = config.get("screen", 0)
     if isinstance(screen, bool) or not isinstance(screen, int) or not 0 <= screen <= 32:
         raise ValueError("Screen must be an integer from 0 through 32")
-    wallpaper = Wallpaper(screen, config.get("wallpaper"))
+    wallpaper = Wallpaper(screen, config.get("wallpaper"),
+                          config.get("waywallen_only", False), config.get("waywallen_display"))
     with make_server(config["token"], wallpaper) as server:
         print(f"Cleanest wallpaper bridge listening on loopback port {PORT}", flush=True)
         server.serve_forever()
